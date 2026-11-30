@@ -38,6 +38,10 @@ with the tuner on.
   `validation/qgate_validation.md` (corrected there, with a note). Still below
   Qmax 4 / 9 / 17, so the behaviour is unchanged. The old advice to tighten Qmax to
   1.5 / 3.0 / 4.5 is withdrawn: it would reject loads inside the rated range.
+- **The axis title no longer sits on top of the match strips.** With two or more
+  zones on, the strips under the graph ran into "Wire Length (metres)" /
+  "Feedpoint Position (%)". The bottom margin now grows by one strip row per active
+  zone (unchanged with none or one), in both modes.
 - **The 5 kΩ ceiling comment** described the old fitted model. Since v3.0.0 the
   ceiling only touches the sharpest peaks and changes no 2:1 window through any
   fixed transformer; a Custom dipole ratio of about 50–90 is the one place it can

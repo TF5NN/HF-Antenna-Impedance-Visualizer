@@ -1986,6 +1986,15 @@ function calcSWR(Z, Zref) {
 // Canvas layout margins (px)
 const M = { top: 22, right: 115, bottom: 50, left: 68 };
 
+// The match strips stack below the x-tick labels (from 28 px under the plot, 7 px per
+// row) and the axis title sits 8 px above the canvas bottom. Grow the bottom margin with
+// the number of strip rows so the title always clears the last strip; 50 px (the old fixed
+// margin) is kept as the minimum. Called at the start of each draw.
+const STRIP_TOP = 28, STRIP_ROW = 7;
+function setBottomMargin(stripRows) {
+  M.bottom = Math.max(50, STRIP_TOP + stripRows * STRIP_ROW + 21);
+}
+
 // Y grid tick values
 const Y_TICKS = [10, 15, 20, 30, 50, 75, 100, 150, 200, 300, 500, 750,
                  1000, 1500, 2000, 3000, 3500, 4500, 5000];
@@ -2450,6 +2459,7 @@ function draw() {
 
   // Reset transform then apply DPR scale so all coordinates are in CSS pixels
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  setBottomMargin(ZONES.filter(z => z.on).length);
   const xRange = getXRange();
   const ab = getActiveBands();
 
@@ -2510,7 +2520,7 @@ function draw() {
     const STRIP_H = 5;
     const STRIP_GAP = 2;
     // Base Y: just below the x-tick labels (labels are at plotH+17; add a few px gap)
-    const stripBaseY = M.top + plotH + 28;
+    const stripBaseY = M.top + plotH + STRIP_TOP;
 
     if (!swrStripCache) {
       const dL = (xRange.xMax - xRange.xMin) / SWEET_SPOT_SCAN_POINTS;
@@ -2874,6 +2884,7 @@ function drawDipole() {
   const W = CANVAS_W, H = CANVAS_H;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
+  setBottomMargin(DIPOLE_ZONES.filter(dz => dz.on).length);
 
   const ab       = getActiveBands();
   const totalLen = getDipoleLen();
@@ -3041,7 +3052,7 @@ function drawDipole() {
   {
     const STRIP_H   = 5;
     const STRIP_GAP = 2;
-    const stripBaseY = M.top + plotH + 28;
+    const stripBaseY = M.top + plotH + STRIP_TOP;
     const SCAN = 300;
 
     if (!dipSwrStripCache) {
