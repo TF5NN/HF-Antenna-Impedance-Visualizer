@@ -17,7 +17,7 @@ No installation, no build step — open `antenna_impedance.html` directly in any
 - **Mode switcher** — toggle between End-Fed and Dipole modes at the top of the control panel
 
 ### End-Fed mode
-- **Three matching zones** — 49:1 Unun, 9:1 Unun + Tuner, 1:1 Balun; colour-shaded on the graph. The shading looks at |Z| only (where a match *could* be); the strip under the X-axis includes the reactance and the tuner's limits (where it *does* match)
+- **Three matching zones** — 49:1 Unun, 9:1 Unun + Tuner, and the 1:1 Balun under *Advanced / Experimental* (its λ/4 match needs radials or a λ/4 counterpoise; a warning shows while it is on and the counterpoise is off); colour-shaded on the graph. The shading looks at |Z| only (where a match *could* be); the strip under the X-axis includes the reactance and the tuner's limits (where it *does* match)
 - **★ Sweet Spots overlay** — highlights wire lengths where multiple bands simultaneously fall inside matching zones; adjustable minimum-band threshold. By default every counted band must match through one and the same transformer; **Mix transformers** lets each band use any selected transformer
 - **Sweet Spots results table** — lists every sweet-spot cluster with its centre length, usable range, and per-band zone/SWR
 - **Inspect pin** — draggable vertical line (or type a length) that shows the impedance and SWR for every active band at that exact wire length
@@ -278,4 +278,4 @@ See [LICENSE](LICENSE) for the full terms.
 
 ---
 
-*Created by Gunnar B. Guðlaugsson (TF5NN) · v3.3.1*
+*Created by Gunnar B. Guðlaugsson (TF5NN) · v3.3.2*
