@@ -5,6 +5,62 @@ Creator and rights holder: **Gunnar B. Guðlaugsson (TF5NN)**.
 
 ---
 
+## [v3.3.1] — 2026-11-30
+
+A review of the matching display, the counterpoise and the 5 kΩ ceiling. The
+antenna model is unchanged; one dipole-mode fix changes what the strips show
+with the tuner on.
+
+### Fixed
+
+- **Dipole mode with the tuner on counted points the tuner had rejected.** A
+  point counted as matched whenever the raw SWR was under the tuner's rating, even
+  where the tuner found no solution (for example 160 m, 77 m wire fed at 40 %,
+  1:1: the radio sees 2.2:1). Dipole mode now uses the same rule as End-Fed mode:
+  the SWR at the radio must be under 2:1. In a sweep of every band, feedpoint
+  and three wire lengths this removed 170 false matches out of 10 680.
+- **The tooltip's "no match" reason.** It always said "required tuner Q too
+  high", but within a tuner's rated SWR the Q check never fires. It now names the
+  reason: beyond the tuner's rated SWR, the Q check, or the L/C limits, with the
+  closest SWR and transformer.
+- **The legend under the graph contradicted the graph with the tuner on.** It gave
+  fixed 2:1 ranges (e.g. 225–900 Ω for the 9:1) while the shading grows to the
+  tuner's rating (45 Ω–4.5 kΩ with the External tuner). It now says what the two
+  layers mean: the shading looks at |Z| only (where a match *could* be), the strip
+  includes the reactance and the tuner's limits (where it *does* match).
+- **Strip labels with the tuner on** read "SWR<2" / "SWR<3"; they now read
+  "tuned or <2:1" / "tuned or <3:1", which is what the strip shows.
+- **The low-height warning** (dipole mode) said only that the resistance reads too
+  low. That is true fed near the centre; fed near an end it can read several times
+  too high. Both are now stated.
+- **Q-gate numbers.** The largest Q_total any load inside a preset's rated SWR can
+  need is 2.3 / 7.1 / 13.1, not 1.65 / 3.0 / 4.4 as stated in the code comment and
+  `validation/qgate_validation.md` (corrected there, with a note). Still below
+  Qmax 4 / 9 / 17, so the behaviour is unchanged. The old advice to tighten Qmax to
+  1.5 / 3.0 / 4.5 is withdrawn: it would reject loads inside the rated range.
+- **The axis title no longer sits on top of the match strips.** With two or more
+  zones on, the strips under the graph ran into "Wire Length (metres)" /
+  "Feedpoint Position (%)". The bottom margin now grows by one strip row per active
+  zone (unchanged with none or one), in both modes.
+- **The 5 kΩ ceiling comment** described the old fitted model. Since v3.0.0 the
+  ceiling only touches the sharpest peaks and changes no 2:1 window through any
+  fixed transformer; a Custom dipole ratio of about 50–90 is the one place it can
+  move a few points.
+
+### Added
+
+- **"coax side" SWR** in the tooltip and the Inspect panel when the tuner finds a
+  match: the SWR between the transformer and the tuner. With a 9:1 random wire it
+  is typically 6–10:1, so the tuner does the matching, and that is the SWR on the
+  coax if the tuner sits in the shack.
+- **Model notes:** "shading says could, the strip says does"; tuner placement and
+  coax loss; that the solver's ideal parts reach a little further than a typical
+  series-L / shunt-C autotuner; how counterpoise length changes what a 9:1 can
+  match (0 % of lengths with 0.5 m on 40 m, 37 % at 5 m, 62 % at λ/4) and why a
+  half-wave counterpoise is a trap; that the ghost curves are a perfect ground, not
+  "no counterpoise"; and that the model is ideal, so real installations show lower,
+  wider peaks and wider matching windows — cut long and trim.
+
 ## Site — 2026-11-22
 
 ### Changed — Fonts served from this site

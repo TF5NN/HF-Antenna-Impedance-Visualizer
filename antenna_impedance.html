@@ -855,7 +855,7 @@ header h1 small {
   </div>
   <p>Educational model · End-Fed and Dipole antenna impedance · Hover graph for details</p>
   <div class="header-right">
-    <span id="versionLabel">v3.3.0 &nbsp;·&nbsp; Gunnar B. Guðlaugsson, TF5NN &copy;</span>
+    <span id="versionLabel">v3.3.1 &nbsp;·&nbsp; Gunnar B. Guðlaugsson, TF5NN &copy;</span>
     <a class="callsign" href="https://tf5nn.github.io/" target="_blank" rel="noopener"
        data-goatcounter-click="main-site-from-feedpoint" data-goatcounter-title="Feedpoint: TF5NN main site link"
        title="More projects from TF5NN">TF5NN ↗</a>
@@ -947,7 +947,7 @@ header h1 small {
         <span class="cp-unit">m</span>
       </div>
       <div id="cpGuidance" style="display:none;font-size:0.68rem;color:var(--muted);line-height:1.5;padding:4px 2px 0">
-At half-wave (49:1) lengths a short counterpoise, about 0.05 λ, is enough.
+At half-wave (49:1) lengths a short counterpoise, about 0.05 λ, is enough, but the best length moves a little shorter than the λ/2 marker.
         At low-impedance lengths the counterpoise is half the antenna, so its length moves the match a lot.
       </div>
     </div>
@@ -1106,23 +1106,25 @@ At half-wave (49:1) lengths a short counterpoise, about 0.05 λ, is enough.
 <div id="infoBar">
   <div class="info-item ef-only">
     <span class="info-swatch" style="background: rgba(38,124,98,0.55)"></span>
-    <strong>49:1 Unun:</strong>&nbsp;shaded band 1225–4900 Ω; strip = SWR ≤ 2:1 at radio (tuner widens window when on).
+    <strong>49:1 Unun:</strong>&nbsp;for wires near 2 450 Ω (end-fed half-wave).
   </div>
   <div class="info-item ef-only">
     <span class="info-swatch" style="background: rgba(47,111,183,0.5)"></span>
-    <strong>9:1 Unun:</strong>&nbsp;shaded band 225–900 Ω; strip = SWR ≤ 2:1 at radio (tuner adds L-network match when on).
+    <strong>9:1 Unun:</strong>&nbsp;for wires near 450 Ω (random wire, usually with a tuner).
   </div>
   <div class="info-item ef-only">
     <span class="info-swatch" style="background: rgba(201,128,20,0.55)"></span>
-    <strong>1:1 Balun:</strong>&nbsp;shaded band 25–100 Ω; strip = SWR ≤ 2:1 direct to 50 Ω (tuner extends range when on).
+    <strong>1:1 Balun:</strong>&nbsp;for wires near 50 Ω.
   </div>
   <div class="info-item ef-only" style="color:var(--text-muted);font-size:0.75rem">
-    Antenna Tuner toggle applies to all active zones simultaneously.
-    Preset sets the rated matching range (Internal 3:1 · External 10:1 · Wide-range 20:1).
+    <span><strong>Shaded band</strong> = where a match <em>could</em> be: it looks at |Z| only (range at the right of the graph:
+    2:1 without a tuner, the tuner's rating with it).
+    <strong>Strip</strong> under the graph = where it <em>does</em> match, with the reactance and the tuner's limits included.
+    Trust the strip. The tuner applies to every active zone (Internal 3:1 · External 10:1 · Wide-range 20:1).</span>
   </div>
   <div class="info-item dip-only" style="display:none">
     <span class="info-swatch" style="background: rgba(201,128,20,0.55)"></span>
-    <strong>1:1 (direct):</strong>&nbsp;shaded band near 50 Ω; strip shows where Zfeed ≤ 2:1 direct.
+    <strong>1:1 (direct):</strong>&nbsp;shaded band near 50 Ω. As in End-Fed mode, shading looks at |Z| only; the strip under the graph shows where it really matches.
   </div>
   <div class="info-item dip-only" style="display:none">
     <span class="info-swatch" style="background: rgba(47,111,183,0.5)"></span>
@@ -1211,7 +1213,9 @@ At half-wave (49:1) lengths a short counterpoise, about 0.05 λ, is enough.
       </p>
       <p style="margin-top:6px;color:var(--muted);font-size:0.93em">
         <strong style="color:var(--muted)">Display limits:</strong>
-        R is clamped at 5 000 Ω and the plotted |Z| at 25 Ω.
+        R is clamped at 5 000 Ω and the plotted |Z| at 25 Ω. The 5 kΩ ceiling is
+        the top of the graph. It only touches the sharpest peaks: an end-fed wire with a
+        counterpoise on 160 and 80 m, and centre-fed full-wave or very low dipoles.
       </p>
     </div>
 
@@ -1247,6 +1251,23 @@ At half-wave (49:1) lengths a short counterpoise, about 0.05 λ, is enough.
         the two (the same model as the dipole mode fed off-centre). Without a
         counterpoise the wire is modelled against an ideal ground. When enabled,
         dashed ghost curves show that wire-alone impedance for comparison.
+        The ghost is a wire over a perfect ground (an ideal radial field), not what you
+        get with no counterpoise at all: in practice the coax shield then becomes the
+        counterpoise.
+      </p>
+      <p style="margin-top:6px">
+        <strong>How much the counterpoise matters</strong> depends on the transformer.
+        On 40 m with the External tuner, the share of wire lengths (5–26 m) the 9:1 + tuner
+        can match goes from <strong>0 %</strong> with a 0.5 m counterpoise to 19 % at
+        2 m, 37 % at 5 m and 62 % at about λ/4 (10 m), the same as the perfect ground.
+        So a random wire on a 9:1 needs a real counterpoise. A <strong>half-wave
+        counterpoise is a trap</strong>: it is high-impedance itself, so the feedpoint
+        is high-impedance at almost any wire length. The 49:1 then seems to match
+        nearly everywhere, because the counterpoise has become the end-fed half-wave.
+        The end-fed half-wave on a 49:1 barely cares about a short counterpoise. A short
+        counterpoise of about 0.05 λ is enough there, but it moves the best length a
+        little shorter than the λ/2 marker: about 19.5 m instead of 20.2 m on 40 m with 2 m
+        of counterpoise. Start long and trim.
       </p>
       <p style="margin-top:6px;color:var(--muted);font-size:0.93em">
         <strong style="color:var(--muted)">Model limitations:</strong>
@@ -1290,6 +1311,15 @@ At half-wave (49:1) lengths a short counterpoise, about 0.05 λ, is enough.
         <strong>11 %</strong> for an end-fed wire with a counterpoise and
         <strong>13 %</strong> for a dipole 5–20 m above average ground. Method and
         numbers are in <code>validation/nec_comparison_v3.md</code>.
+      </p>
+      <p style="margin-top:6px;color:var(--muted);font-size:0.93em">
+        <strong style="color:var(--muted)">The model is ideal.</strong> The wire
+        is over a perfect ground or in free space, and its only loss is what it radiates. That gives
+        the highest, sharpest peaks there can be. A real end-fed wire is low, sloping, near
+        trees or the house, over lossy soil, with some current on the coax. All of that
+        adds loss, which lowers and widens the peaks (EFHWs typically measure 2–4 kΩ)
+        and makes the matching windows wider than shown. Use the lengths here as a
+        starting point: cut a little long and trim with an analyzer.
       </p>
       <p style="margin-top:6px;color:var(--muted);font-size:0.93em">
         <strong style="color:var(--muted)">Not modelled:</strong>
@@ -1352,7 +1382,23 @@ At half-wave (49:1) lengths a short counterpoise, about 0.05 λ, is enough.
         and <em>shunt→series</em>. The winning topology, inductance (µH), and capacitance
         (pF) are shown in the tooltip, along with the inductor-Q efficiency estimate.
         If neither topology can reach a match within the preset's Lmax/Cmax limits,
-        "No match within tuner limits" is shown and the zone does not light up.
+        "No match within tuner limits" is shown and the zone does not light up. When no
+        active zone matches at all, the tooltip says why: beyond the tuner's rated SWR,
+        or outside its L/C limits.
+      </p>
+      <p style="margin-top:6px">
+        <strong>"coax side"</strong> in the tooltip is the SWR between the transformer
+        and the tuner. With a 9:1 random wire it is typically 6–10:1: the tuner, not the
+        transformer, does the matching. The tool assumes the tuner sits at the
+        transformer (a remote autotuner). If yours is in the shack, that SWR is on the coax
+        and costs extra loss: roughly 2 dB instead of 0.6 dB for 15 m of RG-58 on 40 m at
+        8:1, even though the radio still sees 1:1.
+      </p>
+      <p style="margin-top:6px;color:var(--muted);font-size:0.93em">
+        The solver uses any mix of inductors and capacitors and assumes ideal,
+        continuously variable parts. Most autotuners have a series inductor and a shunt
+        capacitor only, with some stray capacitance, so real tuners reach a little
+        less, mostly on 80 m and 160 m and on 6 m.
       </p>
       <p style="margin-top:6px;color:var(--muted);font-size:0.93em">
         ATU presets — <strong>Internal (3:1)</strong>: Lmax 4 µH, Cmax 500 pF;
@@ -1406,7 +1452,16 @@ At half-wave (49:1) lengths a short counterpoise, about 0.05 λ, is enough.
       <h4>How the matching zone ranges were derived</h4>
       <p>
         Zone overlay bands are <strong>dynamic</strong> — they grow or shrink based
-        on tuner state and selected ATU preset:
+        on tuner state and selected ATU preset.
+      </p>
+      <p style="margin-top:6px">
+        <strong>Shading says "could", the strip says "does".</strong> The shaded band
+        only looks at |Z|. Outside it a match is impossible, because any reactance only
+        makes the SWR worse. Inside it a match is possible but not certain: a
+        wire can sit well inside the shading and still be too reactive to match. The
+        strip under the graph uses the full R + jX and the tuner's real limits, so it is
+        the one to trust. With the External tuner on 40 m, for example, the 9:1 shading
+        covers almost the whole graph while the strip runs from about 11 to 24 m.
       </p>
       <p style="margin-top:6px">
         <strong style="color:#b9720e">1:1 Unun (25–100 Ω):</strong>
@@ -1522,7 +1577,12 @@ const END_A = 0.0464, END_B = 0.0030, END_MIN = 0.004;
 function endEffect(freq) {
   return Math.max(END_MIN, END_A - END_B * Math.log((C / freq) / WIRE_RADIUS_M));
 }
-const Z_PEAK = 5000;  // clamp on displayed/computed R — real EFHW peaks 2000–5000 Ω
+// Ceiling on R (Ω), matching the top of the Y axis. Since the v3 model it only touches the
+// sharpest peaks (end-fed with a counterpoise on 160/80 m, centre-fed full-wave dipoles,
+// very low dipoles fed near an end). 5 kΩ is over 2:1 through every fixed transformer, so it
+// changes no 2:1 window there; only a Custom dipole ratio of about 50–90 can see a few
+// points (1–2 % of matches) moved by it.
+const Z_PEAK = 5000;
 const Z_MIN  = 25;    // floor for |Z| display — real wires ≈ 20–60 Ω at λ/4
 const Y_AXIS_MAX = 5000; // top of Y axis (Ω)
 const Y_AXIS_MIN = 10;   // bottom of Y axis (Ω)
@@ -1544,11 +1604,11 @@ const BANDS = [
 
 const ZONES = [
   {
-    // rawSwrLimit 2.0: strict threshold used when NO tuner is active (only clean λ/2
+    // rawSwrLimit 2.0: threshold used when NO tuner is active (only clean λ/2
     //   resonances with SWR ≤ 2:1 at radio are shown).
-    // swrLimit 3.0: looser threshold used WITH a tuner — lengths a little off the
-    //   half-wave points are reachable when a tuner is present.
-    //   This split makes the tuner toggle visibly widen the z0 strip.
+    // swrLimit 3.0: threshold used WITH a tuner, and it only matters where the tuner
+    //   cannot match (a tuner match is 1:1). The strip widens with the tuner because of
+    //   the tuner's own matches, not because of this number.
     id: 'z0', label: '49:1 Unun',
     ratio: 49, rawSwrLimit: 2.0, swrLimit: 3.0,
     zRef: 2450,      // ideal impedance at transformer input: 49 × 50 Ω
@@ -1660,9 +1720,10 @@ const TUNER_L_Q = 120; // assumed inductor Q for ATU loss estimate (typical smal
 // Generic L/C ranges (no model names).  Labels in dropdown are already in HTML.
 const TUNER_PRESETS = {
   // Qmax is a secondary safety net — the SWR gate (rawSwr > maxSWR) is always
-  // the primary operative check.  Within the rated SWR range, max achievable
-  // Q_total is ~1.65 / ~3.0 / ~4.4, well below these Qmax values.
-  // See validation/qgate_validation.md §Key analytical finding.
+  // the primary operative check.  Within the rated SWR range the largest
+  // Q_total any load can need is 2.3 / 7.1 / 13.1 (worst point on each preset's
+  // SWR circle), below these Qmax values, so the Q check never rejects a load the
+  // SWR gate has let through.  See validation/qgate_validation.md.
   internal:  { Lmax: 4,  Cmax: 500,  maxSWR: 3,  Qmax: 4  },   // Internal (3:1)
   external:  { Lmax: 24, Cmax: 1200, maxSWR: 10, Qmax: 9  },   // External (10:1)
   widerange: { Lmax: 60, Cmax: 3500, maxSWR: 20, Qmax: 17 },   // Wide-range (20:1)
@@ -1869,6 +1930,24 @@ function matchChain(Zc, ratio, xfrmrEff, freq) {
   return out;
 }
 
+// Why the tuner found no match, for the tooltip. Looks at the active zone that comes
+// closest (lowest SWR on the coax side of the transformer) and names the gate that
+// stopped it: beyond the tuner's rated SWR, the Q check, or the L/C limits.
+function tunerRejectReason(Zc, zones, freq) {
+  const p = getTunerParams();
+  let best = null;
+  zones.forEach(z => {
+    const ch = matchChain(Zc, z.ratio, z.xfrmrEff, freq);
+    if (!best || ch.rawSwr < best.ch.rawSwr) best = { z, ch };
+  });
+  if (!best || best.ch.sol) return '';
+  const s   = best.ch.rawSwr;
+  const via = `${s < 100 ? s.toFixed(1) : '>100'}:1 via ${best.z.label}`;
+  if (s > p.maxSWR)            return `Beyond the tuner's ${+p.maxSWR}:1 rating (best ${via})`;
+  if (!canTune(best.ch.Za, p)) return `Match unlikely — required tuner Q too high (${via})`;
+  return `Outside the tuner's L/C limits (${via})`;
+}
+
 // SWR at the radio after transformer + optional tuner.
 function swrAtRadio(Zc, zone, freq) {
   return matchChain(Zc, zone.ratio, zone.xfrmrEff, freq).swr;
@@ -1906,6 +1985,15 @@ function calcSWR(Z, Zref) {
 
 // Canvas layout margins (px)
 const M = { top: 22, right: 115, bottom: 50, left: 68 };
+
+// The match strips stack below the x-tick labels (from 28 px under the plot, 7 px per
+// row) and the axis title sits 8 px above the canvas bottom. Grow the bottom margin with
+// the number of strip rows so the title always clears the last strip; 50 px (the old fixed
+// margin) is kept as the minimum. Called at the start of each draw.
+const STRIP_TOP = 28, STRIP_ROW = 7;
+function setBottomMargin(stripRows) {
+  M.bottom = Math.max(50, STRIP_TOP + stripRows * STRIP_ROW + 21);
+}
 
 // Y grid tick values
 const Y_TICKS = [10, 15, 20, 30, 50, 75, 100, 150, 200, 300, 500, 750,
@@ -2193,8 +2281,9 @@ function heightWarningText() {
   if (!dipHeightOn) return '';
   const low = getActiveBands().filter(b => dipHeightM < HEIGHT_RELIABLE_WL * (C / b.freq)).map(b => b.name);
   if (!low.length) return '';
-  return `⚠ Low for ${low.join(', ')} (under ${HEIGHT_RELIABLE_WL} λ). The resistance shown is too low there: ` +
-         'about 20% at 0.12 λ and 40% at 0.06 λ. Use it as a rough guide for a centre-fed wire only.';
+  return `⚠ Low for ${low.join(', ')} (under ${HEIGHT_RELIABLE_WL} λ). Fed near the centre the resistance shown is ` +
+         'too low: about 20% at 0.12 λ and 40% at 0.06 λ. Fed near an end it can be far too high, several times ' +
+         'over. Use it as a rough guide for a centre-fed wire only.';
 }
 function updateHeightWarning() {
   const el = document.getElementById('dipHeightWarn');
@@ -2284,9 +2373,12 @@ function swrAfterDipoleZone(Zc, dz, freq) {
   return matchChain(Zc, getDipoleZoneParams(dz).ratio, dz.xfrmrEff, freq).swr;
 }
 
+// Same rule as inZone(): the SWR at the radio must be under the zone's limit. With the
+// tuner on, a tuner match gives 1:1; where the tuner cannot match, the raw SWR still has
+// to be under the limit (it used to be compared with the tuner's rating, which counted
+// points the tuner had rejected).
 function inDipoleZone(Zc, dz, freq) {
-  const limit = tunerEnabled ? getTunerParams().maxSWR : (dz.swrLimit || 2.0);
-  return swrAfterDipoleZone(Zc, dz, freq) < limit;   // strict <, consistent with inZone()
+  return swrAfterDipoleZone(Zc, dz, freq) < (dz.swrLimit || 2.0);
 }
 
 // ════════════════════════════════════════════════
@@ -2367,6 +2459,7 @@ function draw() {
 
   // Reset transform then apply DPR scale so all coordinates are in CSS pixels
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  setBottomMargin(ZONES.filter(z => z.on).length);
   const xRange = getXRange();
   const ab = getActiveBands();
 
@@ -2427,7 +2520,7 @@ function draw() {
     const STRIP_H = 5;
     const STRIP_GAP = 2;
     // Base Y: just below the x-tick labels (labels are at plotH+17; add a few px gap)
-    const stripBaseY = M.top + plotH + 28;
+    const stripBaseY = M.top + plotH + STRIP_TOP;
 
     if (!swrStripCache) {
       const dL = (xRange.xMax - xRange.xMin) / SWEET_SPOT_SCAN_POINTS;
@@ -2461,11 +2554,13 @@ function draw() {
         ctx.fillRect(x1, y, Math.max(1, x2 - x1), STRIP_H);
       });
       // Zone label on right
+      // With the tuner on the strip is mostly "the tuner finds a match"; the SWR limit only
+      // counts where the tuner fails, so say both.
       const dispLimit = (!tunerEnabled && zone.rawSwrLimit) ? zone.rawSwrLimit : (zone.swrLimit || 2.0);
       ctx.fillStyle = zone.text;
       ctx.font = '8px "DM Sans", system-ui, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(`SWR<${dispLimit}`, M.left + plotW + 8, y + STRIP_H - 1);
+      ctx.fillText(tunerEnabled ? `tuned or <${dispLimit}:1` : `SWR<${dispLimit}`, M.left + plotW + 8, y + STRIP_H - 1);
       row++;
     });
   }
@@ -2789,6 +2884,7 @@ function drawDipole() {
   const W = CANVAS_W, H = CANVAS_H;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
+  setBottomMargin(DIPOLE_ZONES.filter(dz => dz.on).length);
 
   const ab       = getActiveBands();
   const totalLen = getDipoleLen();
@@ -2956,7 +3052,7 @@ function drawDipole() {
   {
     const STRIP_H   = 5;
     const STRIP_GAP = 2;
-    const stripBaseY = M.top + plotH + 28;
+    const stripBaseY = M.top + plotH + STRIP_TOP;
     const SCAN = 300;
 
     if (!dipSwrStripCache) {
@@ -2992,7 +3088,7 @@ function drawDipole() {
       ctx.fillStyle = dz.text;
       ctx.font = '8px "DM Sans", system-ui, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(`SWR<${dz.swrLimit}`, M.left + plotW + 8, y + STRIP_H - 1);
+      ctx.fillText(tunerEnabled ? `tuned or <${dz.swrLimit}:1` : `SWR<${dz.swrLimit}`, M.left + plotW + 8, y + STRIP_H - 1);
       row++;
     });
   }
@@ -3094,7 +3190,7 @@ function updateDipoleInspectPanel() {
       const { ratio } = getDipoleZoneParams(dz);
       const ch        = matchChain(Zc, ratio, dz.xfrmrEff, band.freq);
       const mmEff     = ch.mmEff, tunerEff = ch.tunerEff;
-      const tunerDesc = !tunerEnabled ? '' : (ch.sol ? ` tuner ${Math.round(tunerEff * 100)}%` : ' no tuner match');
+      const tunerDesc = !tunerEnabled ? '' : (ch.sol ? ` tuner ${Math.round(tunerEff * 100)}% (coax side ${ch.rawSwr.toFixed(1)}:1)` : ' no tuner match');
       const total  = Math.round(mmEff * dz.xfrmrEff * tunerEff * 100);
       const losses = [`mismatch ${Math.round(mmEff * 100)}%`, `xfrmr ${Math.round(dz.xfrmrEff * 100)}%`];
       if (tunerEnabled) losses.push(tunerDesc.trim());
@@ -3223,7 +3319,7 @@ function updateInspectPanel() {
     zoneMatches.forEach(z => {
       const ch        = matchChain(Zc, z.ratio, z.xfrmrEff, band.freq);
       const mmEff     = ch.mmEff, tunerEff = ch.tunerEff;
-      const tunerDesc = !tunerEnabled ? '' : (ch.sol ? ` tuner ${Math.round(tunerEff * 100)}%` : ' no tuner match');
+      const tunerDesc = !tunerEnabled ? '' : (ch.sol ? ` tuner ${Math.round(tunerEff * 100)}% (coax side ${ch.rawSwr.toFixed(1)}:1)` : ' no tuner match');
       const total  = Math.round(mmEff * z.xfrmrEff * tunerEff * 100);
       const losses = [
         `mismatch ${Math.round(mmEff * 100)}%`,
@@ -3556,11 +3652,11 @@ function setupHover() {
       if (zoneMatches.length > 0) anyZoneHit = true;
 
       // Tuner rejection hint: show when tuner is on, at least one EFHW zone is active,
-      // but none matched. Covers both SWR-gate and Q-gate rejection.
+      // but none matched. Names the reason (rated SWR, Q check or L/C limits).
       let tunerRejectNote = '';
       if (tunerEnabled && zoneMatches.length === 0 && ZONES.some(z => z.on)) {
         tunerRejectNote = `<span style="color:var(--text-muted);font-size:0.62rem;display:block;margin-left:14px">` +
-          `Match unlikely — required tuner Q too high</span>`;
+          `${tunerRejectReason(Zc, ZONES.filter(z => z.on), band.freq)}</span>`;
       }
 
       const zoneTags = zoneMatches
@@ -3584,9 +3680,11 @@ function setupHover() {
               const Rl_    = Math.max(1e-6, Za.R);
               const ratio_ = Math.max(Rl_, 50) / Math.min(Rl_, 50);
               const Qstr   = L_uH > 0 ? ` &nbsp; Q≈${Math.sqrt(Math.max(0, ratio_ - 1)).toFixed(1)}` : '';
+              // "coax side" = SWR between transformer and tuner: what the tuner has to absorb,
+              // and what the coax carries if the tuner sits in the shack.
               tunerNote = parts.length
                 ? `<span style="color:var(--teal);font-size:0.63rem;display:block;margin-left:14px">` +
-                  `${sol.topology}: ${parts.join(' + ')}` +
+                  `coax side ${ch.rawSwr.toFixed(1)}:1 → tuner → 1:1 · ${sol.topology}: ${parts.join(' + ')}` +
                   ` &nbsp; tuner eff ${Math.round(tunerEff * 100)} %${Qstr}</span>`
                 : '';
             } else {
