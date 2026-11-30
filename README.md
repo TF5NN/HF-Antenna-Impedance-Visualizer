@@ -17,7 +17,7 @@ No installation, no build step — open `antenna_impedance.html` directly in any
 - **Mode switcher** — toggle between End-Fed and Dipole modes at the top of the control panel
 
 ### End-Fed mode
-- **Three matching zones** — 49:1 Unun, 9:1 Unun + Tuner, 1:1 Balun; colour-shaded on the graph
+- **Three matching zones** — 49:1 Unun, 9:1 Unun + Tuner, 1:1 Balun; colour-shaded on the graph. The shading looks at |Z| only (where a match *could* be); the strip under the X-axis includes the reactance and the tuner's limits (where it *does* match)
 - **★ Sweet Spots overlay** — highlights wire lengths where multiple bands simultaneously fall inside matching zones; adjustable minimum-band threshold. By default every counted band must match through one and the same transformer; **Mix transformers** lets each band use any selected transformer
 - **Sweet Spots results table** — lists every sweet-spot cluster with its centre length, usable range, and per-band zone/SWR
 - **Inspect pin** — draggable vertical line (or type a length) that shows the impedance and SWR for every active band at that exact wire length
@@ -243,8 +243,11 @@ Soft reject:  Q_total > Qmax  (preset-dependent: 4 / 9 / 17)
 ```
 
 In practice the primary gate is the SWR check (`rawSwr > maxSWR`); the Qmax
-formula is a conservative secondary safety net. When no match is found the
-tooltip shows *"Match unlikely — required tuner Q too high"* as a subtle hint.
+formula is a conservative secondary safety net (within the rated SWR the largest
+Q_total any load needs is 2.3 / 7.1 / 13.1, below Qmax). When no active zone
+matches, the tooltip names the reason: beyond the tuner's rated SWR, the Q check,
+or the L/C limits. When the tuner does match, the tooltip shows the "coax side"
+SWR (between transformer and tuner) as well.
 
 ---
 
@@ -256,9 +259,9 @@ When **Show effect** is enabled, the wire and the counterpoise are the two arms 
 Z_feedpoint = Z_wire(L) + Z_counterpoise(L_cp)
 ```
 
-Without a counterpoise the wire is modelled against an ideal ground. The counterpoise is assumed straight, in line with the wire and in free space; one lying on the ground, or a coax shield acting as counterpoise, will be detuned and lossier. The ghost curves (wire alone) are shown for comparison.
+Without a counterpoise the wire is modelled against an ideal ground. The ghost curves are that perfect-ground case (an ideal radial field), not a wire with nothing at all: in practice the coax shield then becomes the counterpoise. The counterpoise is assumed straight, in line with the wire and in free space; one lying on the ground, or a coax shield acting as counterpoise, will be detuned and lossier.
 
-At half-wave (49:1) lengths a short counterpoise of about 0.05 λ is enough. At low-impedance lengths the counterpoise is half of the antenna and its length moves the match a lot.
+At half-wave (49:1) lengths a short counterpoise of about 0.05 λ is enough, though it moves the best length a little shorter than the λ/2 marker (about 19.5 m instead of 20.2 m on 40 m with 2 m of counterpoise). At low-impedance lengths the counterpoise is half of the antenna and its length moves the match a lot: on 40 m with the External tuner the share of wire lengths a 9:1 can match goes from 0 % with a 0.5 m counterpoise to 37 % at 5 m and 62 % at about λ/4. A half-wave counterpoise makes the feedpoint high-impedance at almost any wire length.
 
 ---
 
@@ -275,4 +278,4 @@ See [LICENSE](LICENSE) for the full terms.
 
 ---
 
-*Created by Gunnar B. Guðlaugsson (TF5NN) · v3.3.0*
+*Created by Gunnar B. Guðlaugsson (TF5NN) · v3.3.1*

@@ -171,9 +171,16 @@ range and all feasible X (given the |Γ| ≤ γ constraint) gives:
 
 | Preset | maxSWR | γ | Max Q_total within SWR limit | Qmax set | Binding? |
 |---|---|---|---|---|---|
-| Internal | 3 | 0.500 | ≈ 1.65 | 4 | ❌ Never |
-| External | 10 | 0.818 | ≈ 3.0 | 9 | ❌ Never |
-| Wide-range | 20 | 0.905 | ≈ 4.4 | 17 | ❌ Never |
+| Internal | 3 | 0.500 | ≈ 2.3 (R ≈ 23 Ω, X ≈ −27 Ω) | 4 | ❌ Never |
+| External | 10 | 0.818 | ≈ 7.1 (R ≈ 8 Ω, X ≈ −40 Ω) | 9 | ❌ Never |
+| Wide-range | 20 | 0.905 | ≈ 13.1 (R ≈ 4 Ω, X ≈ 43 Ω) | 17 | ❌ Never |
+
+> **Corrected 2026-11-30.** The first version of this table gave ≈ 1.65 / 3.0 / 4.4.
+> Those are too low: the largest Q_total sits at a low-R, reactive point on the SWR
+> circle (Q_transform and Q_reactive both sizeable), not at R = 50 Ω or on the real
+> axis. Found by sweeping every point of each preset's SWR circle numerically.
+> The verdict is unchanged: every maximum is still below its Qmax, so the Q check
+> never rejects a load the SWR gate has let through.
 
 The actual gating hierarchy in practice:
 
@@ -185,10 +192,10 @@ The actual gating hierarchy in practice:
 **Verdict:** The gating is safe and correct. No false positives result. The Qmax values act as
 a conservative safety net — they are never reached, but they do no harm.
 
-**Advisory for future tightening:** To make the Qmax formula the primary discriminating gate
-(differentiating between presets at high-reactance, R≈50 Ω scenarios), reduce Qmax values to
-approximately: Internal=1.5, External=3.0, Wide-range=4.5. This would also require removing or
-relaxing the `rawSwr > p.maxSWR` pre-check, which is the current dominant gate.
+**Advisory for future tightening:** To make the Qmax formula a discriminating gate, Qmax would
+have to go below the maxima above (2.3 / 7.1 / 13.1). The values first suggested here
+(1.5 / 3.0 / 4.5) were based on the uncorrected table and would reject loads well inside each
+preset's rated SWR, so they should not be used as they stand.
 
 ---
 
