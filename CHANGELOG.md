@@ -5,6 +5,25 @@ Creator and rights holder: **Gunnar B. Guðlaugsson (TF5NN)**.
 
 ---
 
+## Validation — 2026-11-30
+
+### Added — Checks that guard this round's fixes
+
+`validation/check_v3.mjs` (run before every publish) now also fails if any of
+these come back:
+
+- **The matching rule:** a point counted as matched although the radio sees 2:1
+  or worse (3:1 for the 49:1 with the tuner on). Swept over every band, End-Fed
+  and Dipole mode, tuner off and all three presets: about 10 000 points.
+- **The tuner's "no match" reasons:** each of the three (rated SWR, Q check,
+  L/C limits) must be named correctly, and a load the tuner can match gets none.
+- **The 1:1:** it must sit under *Advanced / Experimental*, not in the main row,
+  and its warning must show without a counterpoise and hide with one.
+- **The tuner button:** must read ON or OFF to match the tuner.
+
+Tested by putting each old bug back: every one fails the check. The app itself is
+unchanged.
+
 ## [v3.3.2] — 2026-11-30
 
 ### Changed — 1:1 back under Advanced / Experimental, with a warning

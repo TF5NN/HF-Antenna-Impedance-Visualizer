@@ -1,5 +1,8 @@
 // Checks the page's own model code against the NEC-2 reference data and
 // rebuilds every tuner solution from ideal parts.
+// It also guards fixes that must not come back: the matching rule in both modes
+// (v3.3.1), the tuner's "no match" reasons (v3.3.1), the 1:1 under Advanced with its
+// counterpoise warning, and the tuner button showing ON or OFF (v3.3.2).
 //
 // Requires:  npm i playwright   (and a Chromium for it)
 // Run:       node validation/check_v3.mjs
@@ -167,8 +170,92 @@ const out = await page.evaluate(ref => {
         }
   t.worstSwr = +t.worstSwr.toFixed(4);
   o.tuner = t;
+
+  // Matching rule (v3.3.1): a point counts as matched only when the radio really sees under the
+  // zone's limit — 2:1, or 3:1 for the 49:1 with the tuner on — in both modes, with the tuner off
+  // and with every preset. Before v3.3.1 Dipole mode compared the raw SWR with the tuner's
+  // rating, which counted points the tuner had rejected.
+  const keepT = [tunerEnabled, tunerPreset, cpEnabled, VF], keepZ = ZONES.map(z => z.on), keepD = DIPOLE_ZONES.map(z => z.on);
+  VF = 0.975; cpEnabled = false;
+  ZONES.forEach(z => { z.on = true; }); DIPOLE_ZONES.forEach(z => { z.on = true; });
+  const m = { checked: 0, matched: 0, endFedWrong: 0, dipoleWrong: 0, example: null };
+  for (const [on, preset] of [[false, 'external'], [true, 'internal'], [true, 'external'], [true, 'widerange']]) {
+    tunerEnabled = on; tunerPreset = preset;
+    for (const band of BANDS) {
+      const lam = C / band.freq;
+      for (let k = 0; k <= 24; k++) {
+        const L = lam * (0.15 + 1.1 * k / 24);
+        const Zc = calcZwireComplex(L, band.freq);
+        for (const z of ZONES) {
+          m.checked++;
+          if (!inZone(Zc, z, band.freq)) continue;
+          m.matched++;
+          const lim = (!tunerEnabled && z.rawSwrLimit) ? z.rawSwrLimit : (z.swrLimit || 2.0);
+          const s = swrAtRadio(Zc, z, band.freq);
+          if (!(s < lim)) { m.endFedWrong++; m.example = m.example || `end-fed ${band.name} ${L.toFixed(2)} m ${z.label}: radio sees ${s.toFixed(2)}:1`; }
+        }
+      }
+      for (const Lt of [lam / 2, lam, 1.5 * lam]) for (let pc = 2; pc <= 50; pc += 4) {
+        const Zc = calcDipoleZ(pc / 100, Lt, band.freq);
+        for (const dz of DIPOLE_ZONES) {
+          m.checked++;
+          if (!inDipoleZone(Zc, dz, band.freq)) continue;
+          m.matched++;
+          const s = swrAfterDipoleZone(Zc, dz, band.freq);
+          if (!(s < (dz.swrLimit || 2.0))) { m.dipoleWrong++; m.example = m.example || `dipole ${band.name} ${Lt.toFixed(1)} m at ${pc}% ${dz.label}: radio sees ${s.toFixed(2)}:1`; }
+        }
+      }
+    }
+  }
+  o.matchingRule = m;
+
+  // Tuner "no match" reasons (v3.3.1): each gate is named, and a load the tuner can match gets none.
+  tunerEnabled = true;
+  const r = {};
+  tunerPreset = 'external';
+  r.beyondRating = tunerRejectReason({ R: 1000, X: 0 }, [ZONES[2]], 7.15e6).startsWith("Beyond the tuner's 10:1");
+  tunerPreset = 'custom'; const keepQ = tunerCustom.Qmax; tunerCustom.Qmax = 1;
+  r.qCheck = tunerRejectReason({ R: 10, X: 40 }, [ZONES[2]], 7.15e6).startsWith('Match unlikely');
+  tunerCustom.Qmax = keepQ;
+  tunerPreset = 'external';
+  let lc = null;                                  // a load inside the rating that the 24 µH / 1200 pF limits cannot reach
+  for (let s = 1.5; s <= 10 && !lc; s += 0.5) for (let a = 0; a < 2 * Math.PI && !lc; a += 0.05) {
+    const g = (s - 1) / (s + 1), gr = g * Math.cos(a), gi = g * Math.sin(a), d = (1 - gr) ** 2 + gi * gi;
+    const Za = { R: 50 * (1 - gr * gr - gi * gi) / d, X: 50 * 2 * gi / d };
+    if (canTune(Za, getTunerParams()) && !solveL(Za, 1.9e6, 24, 1200).matched) lc = Za;
+  }
+  r.lcLimits = !!lc && tunerRejectReason(lc, [ZONES[2]], 1.9e6).startsWith("Outside the tuner's L/C limits");
+  r.matchableGetsNone = tunerRejectReason({ R: 2400, X: 900 }, [ZONES[0]], 7.15e6) === '';
+  o.tunerReasons = r;
+
+  [tunerEnabled, tunerPreset, cpEnabled, VF] = keepT;
+  ZONES.forEach((z, i) => { z.on = keepZ[i]; }); DIPOLE_ZONES.forEach((z, i) => { z.on = keepD[i]; });
   return o;
 }, ref);
+
+// The 1:1 lives under Advanced / Experimental (v3.3.2) with a warning while the counterpoise is
+// off, and the tuner button says whether the tuner is on. Checked on the page itself, so a
+// layout change cannot quietly undo either.
+out.controls = await page.evaluate(() => {
+  const z2 = ZONES.find(z => z.id === 'z2'), keep = [z2.on, cpEnabled];
+  const warn = () => getComputedStyle(document.getElementById('oneToOneWarn')).display;
+  const label = () => document.getElementById('tunerToggleLabel').textContent.trim();
+  const c = {
+    oneToOneUnderAdvanced: !!document.querySelector('#advancedWrap #z2Btn'),
+    oneToOneNotInMainRow: !document.querySelector('#zoneBtns #z2Btn'),
+  };
+  z2.on = true; cpEnabled = false; draw();
+  c.warningWithoutCounterpoise = warn() === 'block';
+  cpEnabled = true; draw();
+  c.noWarningWithCounterpoise = warn() === 'none';
+  z2.on = keep[0]; cpEnabled = keep[1]; draw();
+  const btn = document.getElementById('tunerToggleBtn'), before = tunerEnabled;
+  c.labelMatchesState = label() === (tunerEnabled ? 'Tuner ON' : 'Tuner OFF');
+  btn.click();
+  c.labelFollowsToggle = tunerEnabled !== before && label() === (tunerEnabled ? 'Tuner ON' : 'Tuner OFF');
+  btn.click();
+  return c;
+});
 
 // Light and dark: the header button switches; in the dark the graph's colours are turned,
 // in the light they are used exactly as written.
@@ -210,5 +297,11 @@ if (!Object.values(out.heightWarning).every(Boolean)) failures.push('height warn
 if (!Object.values(out.theme).every(Boolean)) failures.push('light and dark: ' + JSON.stringify(out.theme));
 if (out.tuner.wrong)           failures.push(`tuner: ${out.tuner.wrong} solutions do not rebuild to 50 Ω`);
 if (out.tuner.limitViolations) failures.push(`tuner: ${out.tuner.limitViolations} solutions exceed the L/C limits`);
+if (out.matchingRule.endFedWrong || out.matchingRule.dipoleWrong)
+  failures.push(`matching rule: ${out.matchingRule.endFedWrong} end-fed and ${out.matchingRule.dipoleWrong} dipole points counted as matched ` +
+                `although the radio sees the limit or worse (e.g. ${out.matchingRule.example})`);
+if (!out.matchingRule.matched) failures.push('matching rule: no matched points at all, so the check proved nothing');
+if (!Object.values(out.tunerReasons).every(Boolean)) failures.push('tuner reasons: ' + JSON.stringify(out.tunerReasons));
+if (!Object.values(out.controls).every(Boolean)) failures.push('controls: ' + JSON.stringify(out.controls));
 console.log(failures.length ? 'FAILED\n - ' + failures.join('\n - ') : 'ALL CHECKS PASSED');
 process.exit(failures.length ? 1 : 0);
