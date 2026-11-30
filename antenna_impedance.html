@@ -453,6 +453,7 @@ header p {
   gap: 5px;
 }
 .toggle-sub.show { display: flex; }
+#advancedWrap { align-items: flex-start; flex-wrap: wrap; gap: 8px; }   /* 1:1 + its warning stack; keep the next button at the top */
 .toggle-sub input {
   padding: 3px 7px;
   background: var(--tint);
@@ -855,7 +856,7 @@ header h1 small {
   </div>
   <p>Educational model · End-Fed and Dipole antenna impedance · Hover graph for details</p>
   <div class="header-right">
-    <span id="versionLabel">v3.3.1 &nbsp;·&nbsp; Gunnar B. Guðlaugsson, TF5NN &copy;</span>
+    <span id="versionLabel">v3.3.2 &nbsp;·&nbsp; Gunnar B. Guðlaugsson, TF5NN &copy;</span>
     <a class="callsign" href="https://tf5nn.github.io/" target="_blank" rel="noopener"
        data-goatcounter-click="main-site-from-feedpoint" data-goatcounter-title="Feedpoint: TF5NN main site link"
        title="More projects from TF5NN">TF5NN ↗</a>
@@ -891,9 +892,6 @@ header h1 small {
       <button class="zone-btn" id="z1Btn" style="--zc: #2f6fb7">
         <span class="zone-swatch"></span>9:1 Unun
       </button>
-      <button class="zone-btn" id="z2Btn" style="--zc: #b9720e">
-        <span class="zone-swatch"></span>1:1 Balun
-      </button>
     </div>
     <div id="sweetSpotsControl">
       <button class="zone-btn" id="sweetSpotsBtn" style="--zc: #b08d1e">
@@ -915,7 +913,7 @@ header h1 small {
     <div class="ctrl-label">Antenna Tuner</div>
     <div id="tunerControl">
       <button class="zone-btn" id="tunerToggleBtn" style="--zc: #1b8f88">
-        <span class="zone-swatch"></span>Tuner ON
+        <span class="zone-swatch"></span><span id="tunerToggleLabel">Tuner OFF</span>
       </button>
       <select id="tunerPresetSel" class="tuner-select"
               title="Used to decide if a match is possible and to estimate needed L/C">
@@ -959,6 +957,17 @@ At half-wave (49:1) lengths a short counterpoise, about 0.05 λ, is enough, but 
         <span class="zone-swatch"></span>Advanced / Experimental
       </button>
       <div class="toggle-sub" id="advancedWrap">
+        <div class="adv-section">
+          <button class="zone-btn" id="z2Btn" style="--zc: #b9720e"
+                  title="Quarter-wave lengths fed directly. Needs a real ground: radials or a quarter-wave counterpoise.">
+            <span class="zone-swatch"></span>1:1 Balun
+          </button>
+          <div id="oneToOneWarn" role="status" style="display:none;font-size:0.68rem;color:var(--amber-ink);line-height:1.5;padding:4px 2px 0;max-width:300px">
+            ⚠ The 1:1 match at λ/4 assumes a perfect ground. A real wire needs radials or a
+            λ/4 counterpoise; without one the coax shield becomes the counterpoise and
+            carries common-mode current. Turn on <em>Show effect</em> under Counterpoise to see it.
+          </div>
+        </div>
         <div class="adv-section">
           <button class="zone-btn" id="bwModeBtn" style="--zc: #76847d">
             <span class="zone-swatch"></span>ITU R1 alloc. width
@@ -1114,7 +1123,7 @@ At half-wave (49:1) lengths a short counterpoise, about 0.05 λ, is enough, but 
   </div>
   <div class="info-item ef-only">
     <span class="info-swatch" style="background: rgba(201,128,20,0.55)"></span>
-    <strong>1:1 Balun:</strong>&nbsp;for wires near 50 Ω.
+    <strong>1:1 Balun:</strong>&nbsp;for wires near 50 Ω (λ/4; needs radials or a λ/4 counterpoise). Under Advanced.
   </div>
   <div class="info-item ef-only" style="color:var(--text-muted);font-size:0.75rem">
     <span><strong>Shaded band</strong> = where a match <em>could</em> be: it looks at |Z| only (range at the right of the graph:
@@ -1474,6 +1483,18 @@ At half-wave (49:1) lengths a short counterpoise, about 0.05 λ, is enough, but 
         balun (BALanced–UNbalanced) is only appropriate when one port is balanced, such
         as the centre of a dipole. A 50 Ω transceiver typically tolerates SWR ≤ 2:1,
         spanning <code>50 / 2 = 25 Ω</code> to <code>50 × 2 = 100 Ω</code>.
+      </p>
+      <p style="margin-top:6px">
+        <strong>Why the 1:1 is under Advanced.</strong> Its match is the quarter-wave
+        point, about 37 Ω, and that exists only because the wire is modelled over a
+        perfect ground. Turn on the counterpoise and it disappears. With a counterpoise
+        from about 0.01 λ to 0.12 λ, no wire length gets under 2:1 on 80, 40 or 20 m. Only a
+        full λ/4 counterpoise brings it back, at about 73 Ω, because the antenna is then a
+        dipole. A quarter-wave is fed at a current maximum: at the same power the feed
+        current is about nine times that of an end-fed half-wave. That return current has
+        to go somewhere. With no radials or counterpoise it flows on the coax shield, as
+        common-mode current: RF in the shack, a hot coax, and a pattern nobody planned.
+        The tool shows a warning while the 1:1 is on and the counterpoise is off.
       </p>
       <p style="margin-top:6px">
         <strong style="color:#2f6fb7">9:1 Unun (225–900 Ω without tuner):</strong>
@@ -2449,8 +2470,21 @@ function niceStep(raw) {
 //  DRAW
 // ════════════════════════════════════════════════
 
+// End-fed 1:1 warning: the 1:1 match at λ/4 (≈ 37 Ω) exists only because the wire is
+// modelled over a perfect ground. With any short counterpoise no length reaches 2:1, and
+// with none the coax shield is the return path. Shown while the 1:1 is on and the
+// counterpoise is off.
+function updateOneToOneWarning() {
+  const el = document.getElementById('oneToOneWarn');
+  if (!el) return;
+  const z = ZONES.find(zz => zz.id === 'z2');
+  const show = !!z && z.on && !cpEnabled;
+  el.style.display = show ? 'block' : 'none';
+}
+
 function draw() {
   if (antennaMode === 'dip') { drawDipole(); return; }
+  updateOneToOneWarning();
 
   const canvas = document.getElementById('graph');
   const ctx    = themedContext(canvas.getContext('2d'));
@@ -3424,12 +3458,17 @@ function setupTuner() {
   const lmaxInp    = document.getElementById('tunerLmaxInput');
   const cmaxInp    = document.getElementById('tunerCmaxInput');
 
-  toggleBtn.classList.toggle('on', tunerEnabled);
+  const label = document.getElementById('tunerToggleLabel');
+  const showState = () => {
+    toggleBtn.classList.toggle('on', tunerEnabled);
+    if (label) label.textContent = tunerEnabled ? 'Tuner ON' : 'Tuner OFF';
+  };
+  showState();
   presetSel.value = tunerPreset;
 
   toggleBtn.onclick = () => {
     tunerEnabled = !tunerEnabled;
-    toggleBtn.classList.toggle('on', tunerEnabled);
+    showState();
     updateTunerHint();
     invalidateSweetSpots();
     draw();

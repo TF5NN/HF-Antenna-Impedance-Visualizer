@@ -5,6 +5,28 @@ Creator and rights holder: **Gunnar B. Guðlaugsson (TF5NN)**.
 
 ---
 
+## [v3.3.2] — 2026-11-30
+
+### Changed — 1:1 back under Advanced / Experimental, with a warning
+
+The End-Fed **1:1 Balun** returns to *Advanced / Experimental*, where it was put
+in March 2026. v3.0.0 moved it back to the main row because the reason had never
+been written down. Here it is: the 1:1 match is the quarter-wave point (≈ 37 Ω),
+and that exists only because the wire is modelled over a perfect ground. With a
+counterpoise from about 0.01 λ to 0.12 λ no wire length reaches 2:1 on 80, 40 or
+20 m. Only a full λ/4 counterpoise brings a match back (≈ 73 Ω: the antenna is then
+a dipole). A quarter-wave is fed at a current maximum, about nine times the feed
+current of an end-fed half-wave at the same power. Without radials or a real
+counterpoise that return current runs on the coax shield as common-mode current.
+
+A warning under the button says so while the 1:1 is on and the counterpoise is
+off. The model notes and README explain it too.
+
+### Fixed — Tuner button label
+
+The button always read "Tuner ON", even when the tuner was off. It now reads
+"Tuner ON" or "Tuner OFF".
+
 ## [v3.3.1] — 2026-11-30
 
 A review of the matching display, the counterpoise and the 5 kΩ ceiling. The
